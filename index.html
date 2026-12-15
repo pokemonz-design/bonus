@@ -7,6 +7,14 @@
 h1{font-size:20px;line-height:1.2;letter-spacing:normal;color:#2A2F33}
 @media(max-width:540px){h1{font-size:17.6px}}
 .reset-row{margin-top:8px}
+
+/* Slider colors independent of the browser theme */
+input[type=range]{--fill:0%;--track-rest:#E1E3E4;-webkit-appearance:none;appearance:none;background:transparent;height:22px;border:0;padding:0;color-scheme:light;}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:999px;background:linear-gradient(to right,var(--gold) 0%,var(--gold) var(--fill),var(--track-rest) var(--fill),var(--track-rest) 100%);}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;box-sizing:border-box;width:18px;height:18px;border:2px solid #fff;border-radius:50%;background:var(--gold);box-shadow:0 0 0 1px var(--gold);margin-top:-6px;}
+input[type=range]::-moz-range-track{height:6px;border-radius:999px;background:var(--track-rest);}
+input[type=range]::-moz-range-progress{height:6px;border-radius:999px;background:var(--gold);}
+input[type=range]::-moz-range-thumb{box-sizing:border-box;width:18px;height:18px;border:2px solid #fff;border-radius:50%;background:var(--gold);box-shadow:0 0 0 1px var(--gold);}
 </style></head><body><main class="app" id="app">
 <header class="head"><h1>Как корректировка влияет на прибыль</h1><p>Меняйте условия кейса и смотрите, как пересчитывается финансовый результат. Все суммы — в млн руб.</p><div class="reset-row"><button id="reset" type="button">Вернуться к цифрам из статьи</button></div></header>
 <div class="body">
@@ -28,7 +36,7 @@ h1{font-size:20px;line-height:1.2;letter-spacing:normal;color:#2A2F33}
 'use strict';
 const $=id=>document.getElementById(id);const fmt=v=>(Math.abs(v)<1e-9?0:v).toLocaleString('ru-RU',{maximumFractionDigits:2});const signed=v=>(v>1e-9?'+':v< -1e-9?'−':'')+fmt(Math.abs(v));const put=(id,t)=>$(id).textContent=t;
 function delta(id,v,unit){const e=$(id);e.textContent=signed(v)+' '+unit;e.classList.toggle('good',v>1e-9);e.classList.toggle('bad',v< -1e-9)}
-function calc(){const b=+$('bonus').value,s=+$('share').value,l=+$('logistics').value;const sold=b*s/100,stock=b-sold,sales=60+sold-l,initial=17+b,pbt=sales-43,ds=sales-60,dp=pbt-initial;
+function calc(){['bonus','share','logistics'].forEach(id=>{const el=$(id);el.style.setProperty('--fill',((Number(el.value)-Number(el.min))/(Number(el.max)-Number(el.min))*100)+'%')});const b=+$('bonus').value,s=+$('share').value,l=+$('logistics').value;const sold=b*s/100,stock=b-sold,sales=60+sold-l,initial=17+b,pbt=sales-43,ds=sales-60,dp=pbt-initial;
 put('bonusValue',fmt(b));put('shareValue',fmt(s));put('logisticsValue',fmt(l));put('sold',fmt(sold));put('stock',fmt(stock));$('soldBar').style.width=(b?s:0)+'%';$('stockBar').style.width=(b?100-s:0)+'%';$('allocation').setAttribute('aria-label','На проданные товары: '+fmt(sold)+' млн руб., на запасы: '+fmt(stock)+' млн руб.');
 put('salesAfter',fmt(sales));put('pbtBefore',fmt(initial));put('pbtAfter',fmt(pbt));delta('salesDelta',ds,'млн руб.');delta('pbtDelta',dp,'млн руб.');put('marginAfter',fmt(sales/550*100)+'%');delta('marginDelta',ds/550*100,'п. п.');
 }
